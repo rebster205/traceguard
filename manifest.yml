@@ -1,0 +1,308 @@
+modules:
+  rovo:agent:
+    - key: traceguard-agent
+      name: TraceGuard
+      description: Audits requirements, tests and risks in Jira and builds a
+        traceability matrix for regulated teams.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - Are we audit ready? Find the traceability gaps in this project
+        - Draft test cases for every untested requirement
+        - Which hazards have no verified mitigation?
+        - Draft an ISO 14971 hazard analysis for our requirements
+        - Show our readiness trend since the last audit snapshot
+      actions:
+        - get-trace-summary
+        - find-trace-gaps
+        - get-issue-trace
+        - create-linked-test
+        - link-mitigation
+        - publish-trace-matrix
+        - record-audit-snapshot
+        - get-readiness-trend
+        - create-hazard
+
+  rovo:mcp:
+    - key: traceguard-mcp
+      name: TraceGuard MCP
+      tools:
+        - get-trace-summary
+        - find-trace-gaps
+        - get-issue-trace
+        - get-readiness-trend
+
+  action:
+    - key: get-trace-summary
+      name: Get traceability summary
+      function: getTraceSummary
+      actionVerb: GET
+      description: >
+        Builds the requirements traceability matrix for a Jira project. Returns
+        readiness score, coverage percentages, every requirement with its
+        verifying tests and related risks, every risk with its mitigating
+        requirements, and the top gaps.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key such as PUMP. Defaults to the project in the
+            current context.
+
+    - key: find-trace-gaps
+      name: Find traceability gaps
+      function: findTraceGaps
+      actionVerb: GET
+      description: >
+        Lists traceability gaps in a Jira project ordered by severity:
+        unmitigated risks, untested requirements, mitigations not yet verified,
+        requirements with tests not passed, and tests not linked to a
+        requirement. Each gap includes a suggested fix.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Defaults to the project in the current context.
+        minSeverity:
+          title: Minimum severity
+          type: string
+          required: false
+          description: Only return gaps at or above this severity. One of critical, high,
+            medium, low.
+
+    - key: get-issue-trace
+      name: Get issue trace
+      function: getIssueTrace
+      actionVerb: GET
+      description: >
+        Explains the traceability of one Jira issue: whether it is a
+        requirement, test or risk, what it is linked to, its trace status and
+        any gaps.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: Jira issue key such as PUMP-4. Defaults to the issue in the current
+            context.
+
+    - key: create-linked-test
+      name: Create linked test case
+      function: createLinkedTest
+      actionVerb: CREATE
+      description: >
+        Creates a new test case issue in Jira, labels it as a test and links it
+        to the requirement it verifies. Use after the user approves the drafted
+        test.
+      inputs:
+        requirementKey:
+          title: Requirement key
+          type: string
+          required: true
+          description: Key of the requirement issue that the test verifies.
+        summary:
+          title: Test summary
+          type: string
+          required: true
+          description: Short test case title starting with TC-, for example TC-10 Dose
+            above hard limit is rejected.
+        steps:
+          title: Test steps
+          type: string
+          required: false
+          description: Numbered test steps and the expected result, one per line.
+
+    - key: link-mitigation
+      name: Link risk mitigation
+      function: linkMitigation
+      actionVerb: CREATE
+      description: Links a risk or hazard issue to the requirement that mitigates it.
+      inputs:
+        riskKey:
+          title: Risk key
+          type: string
+          required: true
+          description: Key of the risk or hazard issue.
+        requirementKey:
+          title: Requirement key
+          type: string
+          required: true
+          description: Key of the requirement that controls the risk.
+
+    - key: publish-trace-matrix
+      name: Publish traceability matrix
+      function: publishTraceMatrix
+      actionVerb: CREATE
+      description: >
+        Publishes the current traceability matrix, risk control table and open
+        gaps as a new Confluence page and returns its link.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Defaults to the project in the current context.
+        spaceKey:
+          title: Confluence space key
+          type: string
+          required: true
+          description: Key of the Confluence space to publish the page in.
+
+    - key: record-audit-snapshot
+      name: Record audit snapshot
+      function: recordAuditSnapshot
+      actionVerb: CREATE
+      description: >
+        Saves a point-in-time audit snapshot of the project's traceability
+        (readiness, coverage and the status of every requirement and risk) and
+        returns what changed since the previous snapshot.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Defaults to the project in the current context.
+        note:
+          title: Note
+          type: string
+          required: false
+          description: Short label for the snapshot, such as Baseline or Pre-audit review.
+
+    - key: get-readiness-trend
+      name: Get readiness trend
+      function: getReadinessTrend
+      actionVerb: GET
+      description: >
+        Returns saved audit snapshots with readiness over time, plus which
+        requirements and risks improved or regressed since the last snapshot and
+        since the first one.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Defaults to the project in the current context.
+
+    - key: create-hazard
+      name: Create hazard
+      function: createHazard
+      actionVerb: CREATE
+      description: >
+        Creates a hazard (risk) issue labelled with its severity, with cause,
+        harm and proposed control in the description, and optionally links it to
+        the requirement that mitigates it. Use only after the user approves the
+        drafted hazard.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Jira project key. Defaults to the project in the current context.
+        summary:
+          title: Hazard summary
+          type: string
+          required: true
+          description: Short hazard title starting with HAZ-, for example HAZ-08 Overdose
+            from a corrupted drug library.
+        severity:
+          title: Severity
+          type: string
+          required: true
+          description: One of critical, high, medium, low.
+        cause:
+          title: Cause
+          type: string
+          required: false
+          description: Sequence of events that leads to the hazardous situation.
+        harm:
+          title: Harm
+          type: string
+          required: false
+          description: The resulting harm to the patient or user.
+        control:
+          title: Proposed control
+          type: string
+          required: false
+          description: The risk control measure.
+        requirementKey:
+          title: Mitigating requirement key
+          type: string
+          required: false
+          description: Key of an existing requirement that implements the control, to link
+            as mitigation.
+
+  jira:issuePanel:
+    - key: traceguard-issue-panel
+      resource: issue-panel
+      resolver:
+        function: resolver
+      render: native
+      title: TraceGuard
+      icon: resource:icons;traceguard.svg
+
+  jira:projectPage:
+    - key: traceguard-project-page
+      resource: project-page
+      resolver:
+        function: resolver
+      render: native
+      title: TraceGuard
+      icon: resource:icons;traceguard.svg
+
+  function:
+    - key: getTraceSummary
+      handler: index.getTraceSummary
+    - key: findTraceGaps
+      handler: index.findTraceGaps
+    - key: getIssueTrace
+      handler: index.getIssueTrace
+    - key: createLinkedTest
+      handler: index.createLinkedTest
+    - key: linkMitigation
+      handler: index.linkMitigation
+    - key: publishTraceMatrix
+      handler: index.publishTraceMatrix
+    - key: recordAuditSnapshot
+      handler: index.recordAuditSnapshot
+    - key: getReadinessTrend
+      handler: index.getReadinessTrend
+    - key: createHazard
+      handler: index.createHazard
+    - key: resolver
+      handler: index.handler
+
+resources:
+  - key: agent-prompt
+    path: src/prompts
+  - key: icons
+    path: static/icons
+  - key: issue-panel
+    path: src/frontend/issue-panel.jsx
+  - key: project-page
+    path: src/frontend/project-page.jsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:space:confluence
+    - read:page:confluence
+    - write:page:confluence
+    - storage:app
+
+app:
+  rovo:
+    tag: tracegd
+    description: Requirements traceability, risk and test gap audits for regulated teams in Jira
+    keywords:
+      - traceability
+      - compliance
+      - audit
+      - risk
+      - testing
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/9a061537-2148-498e-be4a-1bd8b090877e
