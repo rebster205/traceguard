@@ -45,16 +45,16 @@ Run the tests with `npm test`.
 ## Testing instructions for judges
 
 1. Open the installation link and install TraceGuard on your Jira site (and Confluence on the same site, to try publishing). Rovo must be enabled on the site to use the agent.
-2. Create a new Jira project (any template, for example Scrum or Kanban). Open **Apps > TraceGuard** in the project sidebar.
+2. Create a new Jira project (any template, for example Scrum or Kanban). Open the **TraceGuard** tab in the project. If you don't see it, click **+** at the end of the project tabs, choose **TraceGuard** under Apps, then **Add to navigation**.
 3. Click **Load demo data**. TraceGuard creates 24 issues for a fictional infusion pump: 8 requirements, 9 tests and 7 hazards, with deliberate gaps. Readiness shows 49/100, Not ready, with 9 open gaps.
 4. Click **Save baseline snapshot**.
 5. Open Rovo chat, choose the **TraceGuard** agent and try:
-   - "Are we audit ready? Find the traceability gaps in project KEY"
+   - "Are we audit ready? Find the traceability gaps in project IPX" (use your project key)
    - "Draft test cases for every untested requirement" (approve the drafts and it creates linked tests)
    - "Which hazards have no verified mitigation?" then "Link HAZ-05 to REQ-07"
    - "Draft an ISO 14971 hazard analysis for our requirements" (approve and it creates linked hazards)
    - "Show our readiness trend since the baseline"
-   - "Publish the traceability matrix to Confluence space SPACEKEY"
+   - "Publish the traceability matrix to Confluence space ENG" (use any space key you can see)
 6. Refresh the TraceGuard project page, click **Save audit snapshot**, and see the readiness chart and the list of what improved. Open any demo issue to see the TraceGuard issue panel.
 
 TraceGuard supports evidence for standards such as ISO 13485, IEC 62304, ISO 14971 and ISO 26262. It does not certify compliance. All demo data is fictional.
