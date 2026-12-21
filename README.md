@@ -45,8 +45,8 @@ Run the tests with `npm test`.
 ## Testing instructions for judges
 
 1. Open the installation link and install TraceGuard on your Jira site (and Confluence on the same site, to try publishing). Rovo must be enabled on the site to use the agent. Without Rovo, everything else still works: the TraceGuard project page (readiness, gaps, matrix, audit snapshots, Publish to Confluence) and the issue panel.
-2. Create a new Jira project (any template, for example Scrum or Kanban). Open the **TraceGuard** tab in the project. If you don't see it, click **+** at the end of the project tabs, choose **TraceGuard** under Apps, then **Add to navigation**.
-3. Click **Load demo data**. TraceGuard creates 24 issues for a fictional infusion pump: 8 requirements, 9 tests and 7 hazards, with deliberate gaps. Readiness shows 49/100, Not ready, with 9 open gaps.
+2. Create a new Jira project (any template, for example Scrum or Kanban). Open the **TraceGuard** tab in the project. If you don't see it, look under **More** in the project tabs, or click **+** at the end of the tabs, choose **TraceGuard** under Apps, then **Add to navigation**.
+3. Click **Load demo data**. TraceGuard creates 24 issues for a fictional infusion pump: 8 requirements, 9 tests and 7 hazards, with deliberate gaps. Readiness shows 49/100, Not ready, with 9 open gaps. On a brand-new site the first load can take longer than Forge's 25-second limit and show "Task timed out". The issues are still created: click **Refresh** and the dashboard appears.
 4. Click **Save baseline snapshot**.
 5. Open Rovo chat, choose the **TraceGuard** agent and try:
    - "Are we audit ready? Find the traceability gaps in project IPX" (use your project key)
