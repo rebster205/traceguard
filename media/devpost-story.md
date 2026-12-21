@@ -49,6 +49,13 @@ There are good Jira tools near this space. What TraceGuard adds is the combinati
 
 We have not used these products hands-on, so this comparison comes only from their public listings and docs.
 
+## Why it matters
+
+- **Impact:** design controls (21 CFR 820.30) were the most-cited section in FDA device warning letters from 2017 to 2021. In the demo, two approved agent actions took critical gaps from 1 to 0, test coverage from 75% to 100% and readiness from 49 to 57.
+- **Agents:** the Rovo agent drafts tests and hazard links from live Jira data, and writes nothing until a person confirms.
+- **Tech:** one Forge app with no outside network calls, a unit-tested trace engine, and audit snapshots in Forge app storage.
+- **Design:** one project page with readiness, ranked gaps with suggested fixes, and a one-click Confluence matrix. Without Rovo, the page and issue panel still work.
+
 ## How we built it
 
 TraceGuard is built entirely on Atlassian Forge, on the Node.js 24 runtime.
